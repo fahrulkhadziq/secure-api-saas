@@ -1,0 +1,36 @@
+version: '3.9'
+services:
+  postgres:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: saas
+      POSTGRES_PASSWORD: saas
+      POSTGRES_DB: saas
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    restart: always
+    ports:
+      - "6379:6379"
+
+  app:
+    build: .
+    command: ["/app/bin/server"]
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=host=postgres user=saas password=saas dbname=saas port=5432 sslmode=disable
+      - REDIS_URL=redis://redis:6379/0
+      - JWT_SECRET=supersecret
+      - PORT=3000
+    depends_on:
+      - postgres
+      - redis
+
+volumes:
+  db_data:
